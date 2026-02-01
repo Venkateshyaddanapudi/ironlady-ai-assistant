@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Iron Lady AI Assistant</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-container {
+            width: 420px;
+            height: 560px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #6c5ce7;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f7f8fc;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .user {
+            background: #dfe6fd;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai {
+            background: #eaeaea;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-footer {
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-footer input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        .chat-footer button {
+            padding: 10px 16px;
+            border-radius: 20px;
+            border: none;
+            background: #6c5ce7;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .chat-footer button:hover {
+            background: #5a4bdc;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        Iron Lady AI Assistant
+    </div>
+
+    <div class="chat-body" id="chat">
+        <div class="message ai">
+            Hello 👋 I’m the Iron Lady AI Assistant.  
+            Ask me about programs, scholarships, leadership growth, or enrollment.
+        </div>
+    </div>
+
+    <div class="chat-footer">
+        <input id="input" placeholder="Type your question..." onkeypress="handleEnter(event)">
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+const apiUrl = "http://localhost:8080/api/chat";
+
+function send() {
+    const input = document.getElementById("input");
+    const chat = document.getElementById("chat");
+    const message = input.value.trim();
+
+    if (message === "") return;
+
+    // User message
+    chat.innerHTML += `<div class="message user">${message}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+
+    fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(message)
+    })
+    .then(res => res.text())
+    .then(data => {
+        chat.innerHTML += `<div class="message ai">${data}</div>`;
+        chat.scrollTop = chat.scrollHeight;
+    });
+
+    input.value = "";
+}
+
+function handleEnter(event) {
+    if (event.key === "Enter") {
+        send();
+    }
+}
+</script>
+
+</body>
+</html>
